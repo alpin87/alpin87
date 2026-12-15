@@ -24,11 +24,11 @@
   <!-- org line -->
   <text x="140" y="48" font-size="14" fill="#8b949e">
     <tspan fill="#f85149">◆</tspan>
-    <tspan dx="6">www.tempick.biz · since 2026.07</tspan>
+    <tspan dx="6">회사 프로젝트 · since 2026.07</tspan>
   </text>
 
   <!-- title -->
-  <text x="140" y="82" font-size="20" font-weight="700" fill="#e6edf3">Tempick — 링크 인 바이오 + SNS 자동화</text>
+  <text x="140" y="82" font-size="20" font-weight="700" fill="#e6edf3">링크 인 바이오 프로젝트</text>
 
   <!-- features -->
   <text x="140" y="112" font-size="14" fill="#8b949e">인스타 자동 DM · 틱톡 자동 답글 · SNS 예약 업로드 · Chrome 확장</text>
