@@ -12,7 +12,8 @@
 ## 🧑‍💻 About Me
 
 - 🔭 **링크 인 바이오 커머스 플랫폼**을 만들고 있습니다 — Next.js 모노레포 + AWS 서버리스
-- ⚡ 주문/결제를 **Step Functions Saga 패턴**으로, 검색을 **DynamoDB → EventBridge → OpenSearch** 파이프라인으로 처리합니다
+- ⚡ **셀러 정산 원장과 지급 자동화**를 구현했고, Step Functions 기반 **주문·결제 Saga**를 통합하고 안정화했습니다
+- 🤖 링크 인 바이오 서비스 **[Tempick](https://www.tempick.biz)** 에서 인스타그램 자동 DM, 틱톡 자동 답글, SNS 예약 업로드를 개발하고 있습니다
 - 🌱 Java/Spring 백엔드에서 출발해 지금은 **TypeScript 풀스택 + 이벤트 드리븐 아키텍처**에 집중하고 있습니다
 
 <br>
@@ -33,7 +34,7 @@
     <td align="center"><b>☁️ Serverless</b></td>
     <td align="center">
       <a href="https://skillicons.dev"><img src="https://skillicons.dev/icons?i=nodejs,aws&theme=dark" alt="Node.js, AWS"/></a>
-      <br><sub><code>Lambda</code> · <code>Step Functions Saga</code> · <code>SQS + DLQ</code> · <code>EventBridge</code> · <code>Amplify</code> · <code>CDK</code></sub>
+      <br><sub><code>Lambda</code> · <code>Step Functions</code> · <code>SQS + DLQ</code> · <code>EventBridge</code> · <code>Amplify</code> · <code>CDK</code></sub>
     </td>
   </tr>
   <tr>
@@ -71,13 +72,11 @@
 
 ## 🌱 Project
 
-<!-- Tempick — 레포 공개 전까지 비활성화
 <p align="center">
-  <a href="https://github.com/coredev-official/multi-link">
-    <img src="assets/project-multilink.svg" alt="Tempick — 블록 기반 멀티링크 플랫폼 (진행 중)" width="850"/>
+  <a href="https://www.tempick.biz">
+    <img src="assets/project-multilink.svg" alt="Tempick: 링크 인 바이오 + SNS 자동화 서비스 (운영 중)" width="850"/>
   </a>
 </p>
--->
 
 <p align="center">
   <a href="https://github.com/dongsooop">
@@ -90,6 +89,15 @@
     <img src="assets/project-danum.svg" alt="다넘 — AI와 이웃이 함께하는 실시간 Q&A 커뮤니티 (2024 졸업작품)" width="850"/>
   </a>
 </p>
+
+### 💼 그 외 실무 작업
+
+- **AI 광고 소재 제작 도구:** 이미지·영상·문구 생성, 포인트 결제, 광고 자료 검색, SNS 예약 업로드
+- **강의 결제·정산 플랫폼:** 할인 쿠폰, 무통장 입금과 엑셀 일괄 등록, 파트너용 주문 조회 API
+- **사주 생성 및 판매 사이트:** AI 결과지 생성, 카카오 로그인, 결제·환불, 가맹점 정산
+- **알림톡·문자 발송 플랫폼:** 가입 온보딩, 수신거부 관리, 채널별 발송 화면과 미리보기
+- **AI 쇼츠 제작 서비스:** 포인트 환불, 증빙 엑셀, 영상 다운로드 재시도
+- **테스트형 랜딩·리드 수집 서비스:** 저장소 통합, 세션 만료, 동시 수정 충돌 감지
 
 <br>
 
