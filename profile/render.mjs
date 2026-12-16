@@ -222,51 +222,82 @@ const GLYPHS = Object.fromEntries(
 
 const FACE = 40;
 
-/** 사진을 40x40으로 줄여 칸마다 밝기 0(어두움)~1(밝음), 배경은 null로 돌려준다. */
-async function readFace() {
-  const { file, crop, mask } = config.avatar;
+/** 사진을 40x40으로 줄여 칸마다 밝기 0(어두움)~1(밝음), 배경은 null로 돌려준다. 배경이 밝고 단순해야 한다. */
+async function readPhoto({ file, crop }) {
   const input = sharp(await read(file)).rotate();
   const { width, height } = await input.metadata();
   const size = crop?.size ?? Math.min(width, height);
-  const left = crop?.left ?? Math.round((width - size) / 2);
-  const top = crop?.top ?? 0;
   const { data: px, info } = await input
-    .extract({ left, top, width: size, height: size })
-    .resize(FACE, FACE, { kernel: "lanczos3" })
-    .sharpen({ sigma: 1 })
+    .extract({ left: crop?.left ?? Math.round((width - size) / 2), top: crop?.top ?? 0, width: size, height: size })
+    .resize(FACE, FACE)
     .removeAlpha()
     .toColourspace("srgb")
     .raw()
     .toBuffer({ resolveWithObject: true });
   const at = i => [...px.subarray(i * info.channels, i * info.channels + 3)];
-
-  const inMask = (x, y) => {
-    let inside = false;
-    for (let i = 0, j = mask.length - 1; i < mask.length; j = i++) {
-      const [xi, yi] = mask[i];
-      const [xj, yj] = mask[j];
-      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
-    }
-    return inside;
-  };
   const corner = at(0).map((v, c) => (v + at(FACE - 1)[c]) / 2);
-  const isFace = (i, rgb) => {
-    if (!mask) return Math.hypot(...rgb.map((v, c) => v - corner[c])) > 45; // 밝고 단순한 배경을 가정한다
-    const step = size / FACE;
-    return inMask(left + ((i % FACE) + 0.5) * step, top + (Math.floor(i / FACE) + 0.5) * step);
-  };
-
   const light = Array.from({ length: FACE * FACE }, (_, i) => {
     const rgb = at(i);
-    return isFace(i, rgb) ? 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2] : null;
+    return Math.hypot(...rgb.map((v, c) => v - corner[c])) > 45 ? 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2] : null;
   });
-  // 값에 순위를 조금 섞으면 어두운 사진에서도 명암 7단계가 고르게 쓰인다.
-  const sorted = light.filter(v => v !== null).sort((a, b) => a - b);
-  const lo = sorted[0];
-  const hi = sorted.at(-1);
-  return light.map(v => (v === null ? null : ((v - lo) / (hi - lo || 1)) * 0.65 + (sorted.indexOf(v) / sorted.length) * 0.35));
+  const seen = light.filter(v => v !== null);
+  const [lo, hi] = [Math.min(...seen), Math.max(...seen)];
+  return { tones: light.map(v => (v === null ? null : (v - lo) / (hi - lo || 1))) };
 }
-const face = await readFace();
+
+/** 사진 위에 좌표로 딴 윤곽을 40x40 도트로 옮긴다. 뒤에 적은 도형이 앞의 도형을 덮는다. */
+async function readArt({ art }) {
+  const { view, shapes, lines, cigarette } = JSON.parse(await read(art, "utf8"));
+  const step = view.size / FACE;
+  const inside = (points, x, y) => {
+    let hit = false;
+    for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+      const [xi, yi] = points[i];
+      const [xj, yj] = points[j];
+      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit;
+    }
+    return hit;
+  };
+  const tones = Array.from({ length: FACE * FACE }, (_, i) => {
+    const x = view.left + ((i % FACE) + 0.5) * step;
+    const y = view.top + (Math.floor(i / FACE) + 0.5) * step;
+    return shapes.findLast(s => inside(s.points, x, y))?.tone ?? null;
+  });
+  const toCell = ([x, y]) => [Math.floor((x - view.left) / step), Math.floor((y - view.top) / step)];
+  const trace = (from, to) => {
+    const [[x0, y0], [x1, y1]] = [toCell(from), toCell(to)];
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+    return Array.from({ length: n + 1 }, (_, i) => [Math.round(x0 + ((x1 - x0) * i) / n), Math.round(y0 + ((y1 - y0) * i) / n)]);
+  };
+  for (const line of lines) for (const [x, y] of trace(line.from, line.to)) tones[y * FACE + x] = line.tone;
+  return { tones, cigarette: cigarette && trace(cigarette.from, cigarette.to) };
+}
+const face = await (config.avatar.art ? readArt : readPhoto)(config.avatar);
+
+/** 담배는 위아래 두 칸 두께로 필터, 종이, 재, 불씨 순서로 그리고 불씨 위로 연기를 올린다. */
+function smoke(card, cells, square) {
+  const { theme, accent, mode } = card;
+  const paper = mode === "dark" ? ["#FBF3EC", "#C9B5AF"] : ["#FFFFFF", "#A98F8B"];
+  const last = cells.length - 1;
+  let body = "";
+  cells.forEach(([x, y], i) => {
+    const [upper, lower] = i < 3 ? ["#F2A65A", "#C97A2B"] : i < last - 1 ? paper : [theme.dim, theme.dim];
+    if (i < last) body += square(x, y, upper) + square(x, y + 1, lower);
+  });
+  const [ex, ey] = cells[last];
+  card.css +=
+    `.ember{animation:ember 1.6s ease-in-out infinite}@keyframes ember{50%{opacity:.45}}` +
+    `.puff{animation:puff 5.2s linear infinite backwards}@keyframes puff{0%,100%{opacity:0}25%{opacity:.75}60%{opacity:.3}}`;
+  const ember = square(ex, ey, accent) + square(ex, ey + 1, accent);
+  card.add(`<g class="${card.at("fade", 1.6)}">${body}<g class="ember">${ember}</g></g>`);
+  let puffs = "";
+  for (let i = 0; i < ey - 4; i++) {
+    const x = ex + Math.round(Math.sin(i * 0.42) * (1 + i * 0.09));
+    const wide = i > 7 && i % 3 !== 0;
+    puffs += `<g class="puff" opacity="${r1(Math.max(0.15, 0.7 - i * 0.025))}" style="animation-delay:${r1(i * 0.14)}s">${square(x, ey - 2 - i, theme.dim)}${wide ? square(x + 1, ey - 2 - i, theme.dim) : ""}</g>`;
+  }
+  card.add(`<g class="${card.at("fade", 2)}">${puffs}</g>`);
+}
 
 function header(mode) {
   const card = new Card(1280, 420, mode, `${config.name}: ${config.role}`);
@@ -279,15 +310,17 @@ function header(mode) {
   });
   const groups = new Map();
   const cell = 8.6;
-  face.forEach((v, i) => {
+  const square = (col, row, fill) => card.square(46 + col * cell, 38 + row * cell, cell - 1.4, fill);
+  face.tones.forEach((v, i) => {
     const [col, row] = [i % FACE, Math.floor(i / FACE)];
-    const square = fill => card.square(46 + col * cell, 38 + row * cell, cell - 1.4, fill);
-    if (v === null) return card.add(square(theme.sq[0]));
+    card.add(square(col, row, theme.sq[0]));
+    if (v === null) return;
     const step = Math.min(6, Math.floor((mode === "dark" ? v : 1 - v) * 7));
     const tick = Math.round((col + (FACE - row)) * 0.28 + random() * 5);
-    groups.set(tick, (groups.get(tick) ?? "") + square(shades[step]));
+    groups.set(tick, (groups.get(tick) ?? "") + square(col, row, shades[step]));
   });
   for (const [tick, squares] of groups) card.add(`<g class="${card.at("fade", tick / 10)}">${squares}</g>`);
+  if (face.cigarette) smoke(card, face.cigarette, square);
 
   const letters = [...config.name.toUpperCase()];
   if (letters.length > 8) throw new Error("config.name은 8자까지 쓸 수 있습니다.");
@@ -563,6 +596,26 @@ function project(mode, item, index) {
   return card;
 }
 
+// ---------------------------------------------------------------- 오픈소스
+
+function openSourceHeading(mode) {
+  return new Card(1280, 74, mode, "오픈소스 기여").heading("open source", `git log --author=${config.username} | wc -l  ${config.openSource.length}`);
+}
+
+function contribution(mode, item, index) {
+  const card = new Card(1280, 100, mode, `${item.name} ${item.ref}: ${item.description} (${item.state})`);
+  const { theme, accent } = card;
+  const t = 0.2 + index * 0.25;
+  const badge = textWidth(item.state, 16) + 46;
+  card.add(
+    card.square(40, 29, 14, item.done ? accent : theme.card, card.at("pop", t), ` stroke="${accent}" stroke-width="2.5"`),
+    `<g class="${card.at("slide", t + 0.2)}">${card.text(72, 43, item.name, { size: 21, weight: 700 })}${card.text(72 + textWidth(item.name, 21) + 14, 43, item.ref, { size: 18, fill: theme.dim })}</g>`,
+    card.text(72, 74, item.description, { size: 18, fill: theme.dim, cls: card.at("slide", t + 0.4) }),
+    `<g class="${card.at("pop", t + 0.7)}"><rect x="${r1(1240 - badge)}" y="32" width="${r1(badge)}" height="36" rx="8" fill="${theme.sq[0]}"/>${card.square(1240 - badge + 13, 44, 12, item.done ? accent : theme.sq[2])}${card.text(1240 - badge + 34, 56, item.state, { size: 16, weight: 700 })}</g>`,
+  );
+  return card;
+}
+
 // ---------------------------------------------------------------- 8. 링크, 9. 푸터
 
 function link(mode, item) {
@@ -619,6 +672,8 @@ const CARDS = [
   ["header", header], ["about", about], ["stack", stack], ["stats", stats], ["languages", languages], ["streak", streak],
   ["projects", projectsHeading],
   ...config.projects.map((p, i) => [`project-${i + 1}`, mode => project(mode, p, i)]),
+  ["opensource", openSourceHeading],
+  ...config.openSource.map((o, i) => [`opensource-${i + 1}`, mode => contribution(mode, o, i)]),
   ...config.links.map((l, i) => [`link-${i + 1}`, mode => link(mode, l)]),
   ["footer", footer],
 ];
@@ -646,6 +701,8 @@ const readme = [
   block(picture("streak", "100%")),
   block(picture("projects", "100%")),
   ...Array.from({ length: Math.ceil(projectCards.length / 2) }, (_, i) => block(...projectCards.slice(i * 2, i * 2 + 2))),
+  block(picture("opensource", "100%")),
+  ...config.openSource.map((o, i) => block(linked(`opensource-${i + 1}`, "100%", o.url))),
   block(...config.links.map((l, i) => linked(`link-${i + 1}`, "23%", l.url))),
   block(picture("footer", "100%")),
 ].join("\n");

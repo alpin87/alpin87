@@ -1,11 +1,11 @@
 <!-- profile/render.mjs가 만드는 파일입니다. 내용은 profile/config.json에서 고치세요. -->
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/header-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/header-light.svg"><img src="profile/cards/header-dark.svg" width="100%" alt="SEUNGMIN: 커머스와 SNS 자동화를 만드는 Backend Engineer"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/header-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/header-light.svg"><img src="profile/cards/header-dark.svg" width="100%" alt="SEUNGMIN: Backend Engineer"></picture>
 </p>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/about-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/about-light.svg"><img src="profile/cards/about-dark.svg" width="100%" alt="소개: feat: 링크 인 바이오 서비스의 SNS 자동화와 AI 앱 연결 개발, feat: 커머스 주문·정산·지급 자동화 개발 완료, fix: Spring Data Relational에 수정 PR 머지, 4.0.8 백포트, fix: Spring Batch 데이터 누락 버그 제보, 6.0.6에 반영, feat: 앤유코퍼레이션에 Backend Engineer로 합류, init: 졸업작품 다넘으로 백엔드 개발 시작"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/about-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/about-light.svg"><img src="profile/cards/about-dark.svg" width="100%" alt="소개: feat: 링크 인 바이오 서비스의 SNS 자동화와 AI 앱 연결 개발, feat: 커머스 주문·정산·지급 자동화 개발 완료, fix: Spring Data Relational 버그 수정, 4.0.8에 반영, fix: Spring Batch 데이터 누락 버그 제보, 6.0.6에 반영, feat: 앤유코퍼레이션에 Backend Engineer로 합류, init: 졸업작품 다넘으로 백엔드 개발 시작"></picture>
 </p>
 
 <p align="center">
@@ -32,7 +32,31 @@
 
 <p align="center">
   <a href="https://github.com/KJLBK/danum-backend"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-3-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/project-3-light.svg"><img src="profile/cards/project-3-dark.svg" width="49%" alt="KJLBK/danum-backend: AI와 이웃이 함께 답하는 실시간 Q&amp;A 커뮤니티, 다넘의 백엔드입니다."></picture></a>
-  <a href="https://github.com/spring-projects/spring-data-relational/pull/2367"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-4-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/project-4-light.svg"><img src="profile/cards/project-4-dark.svg" width="49%" alt="spring-data-relational: 임베디드의 삽입 전용 컬럼이 수정 때 덮어써지던 버그를 고쳤습니다."></picture></a>
+  <a href="https://alpin87.vercel.app/projects/feelter"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-4-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/project-4-light.svg"><img src="profile/cards/project-4-dark.svg" width="49%" alt="Feelter: 토스에서 바로 여는 사진 필터와 인생네컷 웹앱입니다. 서버 없이 브라우저에서만 처리합니다."></picture></a>
+</p>
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/opensource-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/opensource-light.svg"><img src="profile/cards/opensource-dark.svg" width="100%" alt="오픈소스 기여"></picture>
+</p>
+
+<p align="center">
+  <a href="https://github.com/spring-projects/spring-data-relational/pull/2367"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/opensource-1-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/opensource-1-light.svg"><img src="profile/cards/opensource-1-dark.svg" width="100%" alt="spring-data-relational #2367: 삽입 전용 컬럼이 수정할 때마다 덮어써지던 버그를 제보하고 고쳤습니다. (4.0.8 반영)"></picture></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/spring-projects/spring-batch/issues/5493"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/opensource-2-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/opensource-2-light.svg"><img src="profile/cards/opensource-2-dark.svg" width="100%" alt="spring-batch #5493: 리스너 예외가 나면 데이터가 조용히 누락되는 버그의 원인을 찾아 제보했습니다. (6.0.6 반영)"></picture></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/spring-projects/spring-security/pull/18493"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/opensource-3-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/opensource-3-light.svg"><img src="profile/cards/opensource-3-dark.svg" width="100%" alt="spring-security #18493: spring-security-acl 모듈의 Javadoc 경고를 고쳤습니다. (Merged)"></picture></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/spring-projects/spring-ai/pull/6787"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/opensource-4-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/opensource-4-light.svg"><img src="profile/cards/opensource-4-dark.svg" width="100%" alt="spring-ai #6787: @McpResource의 title이 클라이언트에 전달되지 않던 문제를 고쳤습니다. (리뷰 대기)"></picture></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/aws/aws-cdk/pull/38551"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/opensource-5-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/opensource-5-light.svg"><img src="profile/cards/opensource-5-dark.svg" width="100%" alt="aws-cdk #38551: RDS SQL Server의 최신 빌드 버전 상수 5종을 추가했습니다. (리뷰 대기)"></picture></a>
 </p>
 
 <p align="center">
