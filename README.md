@@ -13,12 +13,12 @@
 </p>
 
 <p align="center">
-  <img src="profile/cards/stats-dark.svg" width="49%" alt="GitHub 통계: commits 1,870, PRs 212, issues 47, stars 0, repos 27">
+  <img src="profile/cards/stats-dark.svg" width="49%" alt="GitHub 통계: commits 1,872, PRs 213, issues 47, stars 0, repos 27">
   <img src="profile/cards/languages-dark.svg" width="49%" alt="언어 비율: Ruby 61%, TypeScript 15%, Java 14%, Python 6%, Vue 2%, JavaScript 2%">
 </p>
 
 <p align="center">
-  <img src="profile/cards/streak-dark.svg" width="100%" alt="최근 1년 기여 4,519회, 현재 연속 3일, 최장 연속 11일">
+  <img src="profile/cards/streak-dark.svg" width="100%" alt="최근 1년 기여 4,522회, 현재 연속 3일, 최장 연속 11일">
 </p>
 
 <p align="center">
