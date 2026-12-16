@@ -1,0 +1,111 @@
+{
+  "username": "alpin87",
+  "name": "SEUNGMIN",
+  "role": "Backend Engineer",
+  "location": "앤유코퍼레이션, Korea",
+  "avatar": { "file": "avatar.jpg", "art": "avatar-art.json" },
+  "about": [
+    { "message": "feat: 링크 인 바이오 서비스의 SNS 자동화와 AI 앱 연결 개발", "date": "현재" },
+    { "message": "feat: 커머스 주문·정산·지급 자동화 개발 완료", "date": "2026.11" },
+    { "message": "fix: Spring Data Relational 버그 수정, 4.0.8에 반영", "date": "2026.09" },
+    { "message": "fix: Spring Batch 데이터 누락 버그 제보, 6.0.6에 반영", "date": "2026.08" },
+    { "message": "feat: 앤유코퍼레이션에 Backend Engineer로 합류", "date": "2026.03" },
+    { "message": "init: 졸업작품 다넘으로 백엔드 개발 시작", "date": "2024.03" }
+  ],
+  "stack": [
+    { "name": "TypeScript", "icon": "siTypescript" },
+    { "name": "Next.js", "icon": "siNextdotjs" },
+    { "name": "React", "icon": "siReact" },
+    { "name": "Node.js", "icon": "siNodedotjs" },
+    { "name": "Ruby", "icon": "siRuby" },
+    { "name": "Rails", "icon": "siRubyonrails" },
+    { "name": "Java", "icon": "siOpenjdk" },
+    { "name": "Spring", "icon": "siSpring" },
+    { "name": "AWS", "icon": "line:cloud" },
+    { "name": "DynamoDB", "icon": "line:database" },
+    { "name": "PostgreSQL", "icon": "siPostgresql" },
+    { "name": "Redis", "icon": "siRedis" },
+    { "name": "Supabase", "icon": "siSupabase" },
+    { "name": "Cloudflare", "icon": "siCloudflare" },
+    { "name": "Elastic", "icon": "siElasticsearch" },
+    { "name": "Docker", "icon": "siDocker" }
+  ],
+  "projects": [
+    {
+      "name": "링크 인 바이오 프로젝트",
+      "url": "https://alpin87.vercel.app",
+      "description": "인스타 자동 DM, 틱톡 자동 답글, SNS 업로드를 갖춘 링크 페이지 서비스입니다.",
+      "language": "Ruby",
+      "tags": ["회사", "Rails 8", "Hotwire"]
+    },
+    {
+      "name": "dongsooop/backend",
+      "url": "https://github.com/dongsooop/backend",
+      "description": "동양미래대학교 통합 커뮤니티 앱 동숲의 백엔드입니다. 채팅과 검색을 맡았습니다.",
+      "language": "Java",
+      "tags": ["학교", "Spring Boot", "Redis"]
+    },
+    {
+      "name": "KJLBK/danum-backend",
+      "url": "https://github.com/KJLBK/danum-backend",
+      "description": "AI와 이웃이 함께 답하는 실시간 Q&A 커뮤니티, 다넘의 백엔드입니다.",
+      "language": "Java",
+      "tags": ["졸업작품", "Spring Boot", "WebSocket"]
+    },
+    {
+      "name": "Feelter",
+      "url": "https://alpin87.vercel.app/projects/feelter",
+      "description": "토스에서 바로 여는 사진 필터와 인생네컷 웹앱입니다. 서버 없이 브라우저에서만 처리합니다.",
+      "language": "TypeScript",
+      "tags": ["개인", "React 19", "Canvas 2D"]
+    }
+  ],
+  "openSource": [
+    {
+      "name": "spring-data-relational",
+      "ref": "#2367",
+      "url": "https://github.com/spring-projects/spring-data-relational/pull/2367",
+      "description": "삽입 전용 컬럼이 수정할 때마다 덮어써지던 버그를 제보하고 고쳤습니다.",
+      "state": "4.0.8 반영",
+      "done": true
+    },
+    {
+      "name": "spring-batch",
+      "ref": "#5493",
+      "url": "https://github.com/spring-projects/spring-batch/issues/5493",
+      "description": "리스너 예외가 나면 데이터가 조용히 누락되는 버그의 원인을 찾아 제보했습니다.",
+      "state": "6.0.6 반영",
+      "done": true
+    },
+    {
+      "name": "spring-security",
+      "ref": "#18493",
+      "url": "https://github.com/spring-projects/spring-security/pull/18493",
+      "description": "spring-security-acl 모듈의 Javadoc 경고를 고쳤습니다.",
+      "state": "Merged",
+      "done": true
+    },
+    {
+      "name": "spring-ai",
+      "ref": "#6787",
+      "url": "https://github.com/spring-projects/spring-ai/pull/6787",
+      "description": "@McpResource의 title이 클라이언트에 전달되지 않던 문제를 고쳤습니다.",
+      "state": "리뷰 대기",
+      "done": false
+    },
+    {
+      "name": "aws-cdk",
+      "ref": "#38551",
+      "url": "https://github.com/aws/aws-cdk/pull/38551",
+      "description": "RDS SQL Server의 최신 빌드 버전 상수 5종을 추가했습니다.",
+      "state": "리뷰 대기",
+      "done": false
+    }
+  ],
+  "links": [
+    { "name": "Portfolio", "url": "https://alpin87.vercel.app", "icon": "line:globe" },
+    { "name": "GitHub", "url": "https://github.com/alpin87", "icon": "siGithub" },
+    { "name": "Blog", "url": "https://alpine-1.tistory.com", "icon": "siTistory" },
+    { "name": "Email", "url": "mailto:alpin1122@gmail.com", "icon": "line:mail" }
+  ]
+}
