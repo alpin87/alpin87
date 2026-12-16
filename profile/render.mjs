@@ -464,10 +464,15 @@ function stats(mode) {
 
 /** 합이 정확히 100칸이 되도록 나머지가 큰 순서로 한 칸씩 더한다. */
 function languageShares() {
-  const total = data.languages.reduce((s, l) => s + l.size, 0);
+  // extra는 공개 API로 셀 수 없는 비공개 저장소에서 직접 잰 본인 코드의 바이트 수다.
+  const { exclude, extra } = config.languages;
+  const sizes = new Map(data.languages.filter(l => !exclude.includes(l.name)).map(l => [l.name, l.size]));
+  if (real) for (const { name, size } of extra) sizes.set(name, (sizes.get(name) ?? 0) + size);
+  const all = [...sizes].map(([name, size]) => ({ name, size })).sort((a, b) => b.size - a.size);
+  const total = all.reduce((s, l) => s + l.size, 0);
   if (!total) return [];
-  const top = data.languages.slice(0, 6).map(l => ({ name: l.name, size: l.size }));
-  const rest = data.languages.slice(6).reduce((s, l) => s + l.size, 0);
+  const top = all.slice(0, 6);
+  const rest = all.slice(6).reduce((s, l) => s + l.size, 0);
   if (rest) top.push({ name: "Other", size: rest });
   const shares = top.map(l => ({ ...l, exact: (l.size / total) * 100, cells: Math.floor((l.size / total) * 100) }));
   const left = 100 - shares.reduce((s, l) => s + l.cells, 0);
@@ -479,7 +484,7 @@ function languages(mode) {
   const shares = languageShares();
   const card = new Card(630, 400, mode, `언어 비율: ${shares.map(l => `${l.name} ${l.cells}%`).join(", ")}`);
   const { theme } = card;
-  card.heading("languages", "1 square = 1%", { x: 30 }).sampleLabel();
+  card.heading("languages", config.languages.note, { x: 30 }).sampleLabel();
   const palette = [theme.sq[3], theme.sq[4], theme.sq[2], theme.sq[1], theme.text, theme.dim, theme.border];
   const fills = shares.flatMap((l, i) => Array(l.cells).fill(palette[i]));
   const size = 29;
@@ -604,17 +609,91 @@ function openSourceHeading(mode) {
   return new Card(1280, 74, mode, "오픈소스 기여").heading("open source", `git log --author=${config.username} | wc -l  ${config.openSource.length}`);
 }
 
-function contribution(mode, item, index) {
-  const card = new Card(1280, 100, mode, `${item.name} ${item.ref}: ${item.description} (${item.state})`);
+/** 제보부터 릴리스까지의 단계를 네모 줄로 그린다. 끝난 단계는 켜지고, 지금 단계는 깜빡인다. */
+function track(card, item, x, y, width, start) {
   const { theme, accent } = card;
-  const t = 0.2 + index * 0.25;
-  const badge = textWidth(item.state, 16) + 46;
+  const step = 17;
+  const gap = 10;
+  const perStep = Math.floor(((width + gap) / item.steps.length - gap) / step);
+  const stride = (width + gap) / item.steps.length;
+  item.steps.forEach((label, s) => {
+    const done = s < item.done;
+    const now = s === item.done;
+    for (let k = 0; k < perStep; k++) {
+      const n = s * perStep + k;
+      const px = x + s * stride + k * step;
+      card.add(card.square(px, y, step - 3, theme.sq[0]));
+      if (done) {
+        const shade = s === item.steps.length - 1 ? accent : theme.sq[Math.min(4, 2 + Math.floor((s / item.steps.length) * 3))];
+        card.add(
+          card.square(px, y, step - 3, shade, card.at("pop", start + n * 0.06)),
+          card.square(px, y, step - 3, "#fff", "glow", ` opacity="0" style="animation-delay:${r1(start + 2.4 + n * 0.05)}s"`),
+        );
+      }
+      if (now) card.add(`<g class="${card.at("fade", start + n * 0.06)}">${card.square(px, y, step - 3, theme.sq[2], "wait", ` style="animation-delay:${r1(k * 0.12)}s"`)}</g>`);
+    }
+    card.add(
+      card.text(x + s * stride, y + 37, label, {
+        size: 15,
+        weight: done || now ? 700 : 400,
+        fill: done ? theme.text : now ? accent : theme.dim,
+        cls: card.at("fade", start + (s + 0.6) * perStep * 0.06),
+      }),
+    );
+  });
+  card.css +=
+    `.glow{animation:glow 4.2s linear infinite}@keyframes glow{0%,9%,100%{opacity:0}3%{opacity:.75}}` +
+    `.wait{animation:wait 1.8s ease-in-out infinite}@keyframes wait{50%{opacity:.25}}`;
+}
+
+function contributionTitle(card, item, size, tile) {
+  const { theme } = card;
+  const pad = tile * 0.2;
   card.add(
-    card.square(40, 29, 14, item.done ? accent : theme.card, card.at("pop", t), ` stroke="${accent}" stroke-width="2.5"`),
-    `<g class="${card.at("slide", t + 0.2)}">${card.text(72, 43, item.name, { size: 21, weight: 700 })}${card.text(72 + textWidth(item.name, 21) + 14, 43, item.ref, { size: 18, fill: theme.dim })}</g>`,
-    card.text(72, 74, item.description, { size: 18, fill: theme.dim, cls: card.at("slide", t + 0.4) }),
-    `<g class="${card.at("pop", t + 0.7)}"><rect x="${r1(1240 - badge)}" y="32" width="${r1(badge)}" height="36" rx="8" fill="${theme.sq[0]}"/>${card.square(1240 - badge + 13, 44, 12, item.done ? accent : theme.sq[2])}${card.text(1240 - badge + 34, 56, item.state, { size: 16, weight: 700 })}</g>`,
+    `<g class="${card.at("flip", 0.2)}"><rect x="30" y="30" width="${tile}" height="${tile}" rx="14" fill="${theme.sq[0]}" stroke="${theme.border}" stroke-width="1.5"/>${icon(card, item.icon, 30 + pad, 30 + pad, tile - pad * 2)}</g>`,
+    `<g class="${card.at("slide", 0.4)}">${card.text(50 + tile, 30 + tile * 0.44, item.name, { size, weight: 700 })}${card.text(50 + tile, 30 + tile * 0.84, `${item.org} ${item.ref}`, { size: 16, fill: theme.dim })}</g>`,
   );
+}
+
+const contributionLabel = item => `${item.org}/${item.name} ${item.ref}: ${item.description} (${item.steps[Math.min(item.done, item.steps.length - 1)]})`;
+
+function featured(mode, item) {
+  const card = new Card(1280, 300, mode, contributionLabel(item));
+  const { theme, accent } = card;
+  contributionTitle(card, item, 25, 76);
+  wrap(item.description, 18, 530).forEach((line, i) =>
+    card.add(card.text(30, 148 + i * 29, line, { size: 18, fill: theme.dim, cls: card.at("slide", 0.6 + i * 0.2) })),
+  );
+  track(card, item, 30, 222, 548, 0.9);
+
+  const [x, y, w, h] = [624, 30, 626, 240];
+  card.add(
+    `<g class="${card.at("fade", 0.3)}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${mix(theme.card, theme.sq[0], 0.55)}" stroke="${theme.border}" stroke-width="1.5"/>` +
+      [theme.sq[4], theme.sq[3], theme.sq[2]].map((c, i) => card.square(x + 20 + i * 18, y + 17, 11, c)).join("") +
+      card.text(x + 84, y + 28, item.diff.file, { size: 15, fill: theme.dim }) +
+      `</g>`,
+  );
+  item.diff.lines.forEach((line, i) => {
+    if (!line) return;
+    const top = y + 46 + i * 26;
+    const added = line.startsWith("+");
+    const removed = line.startsWith("-");
+    const fill = added ? theme.text : removed ? mix(theme.dim, theme.card, 0.25) : theme.dim;
+    const bar = added ? `<rect x="${x + 1}" y="${top}" width="${w - 2}" height="25" fill="${accent}" opacity=".2"/><rect x="${x + 1}" y="${top}" width="4" height="25" fill="${accent}"/>` : "";
+    card.add(`<g class="${card.at("slide", 0.8 + i * 0.28)}">${bar}${card.text(x + 20, top + 18, line, { size: 16, weight: added ? 700 : 400, fill })}</g>`);
+    if (removed) card.add(`<rect x="${x + 39}" y="${top + 12}" width="${r1(textWidth(line.slice(2), 16))}" height="1.5" fill="${theme.sq[3]}" class="${card.at("fade", 1.9 + i * 0.28)}"/>`);
+  });
+  return card;
+}
+
+function contribution(mode, item) {
+  if (item.diff) return featured(mode, item);
+  const card = new Card(630, 250, mode, contributionLabel(item));
+  contributionTitle(card, item, 21, 64);
+  const lines = wrap(item.description, 17, 570);
+  if (lines.length > 2) throw new Error(`${item.name} 설명이 두 줄을 넘습니다.`);
+  lines.forEach((line, i) => card.add(card.text(30, 130 + i * 26, line, { size: 17, fill: card.theme.dim, cls: card.at("slide", 0.6 + i * 0.2) })));
+  track(card, item, 30, 182, 570, 0.9);
   return card;
 }
 
@@ -675,7 +754,7 @@ const CARDS = [
   ["projects", projectsHeading],
   ...config.projects.map((p, i) => [`project-${i + 1}`, mode => project(mode, p, i)]),
   ["opensource", openSourceHeading],
-  ...config.openSource.map((o, i) => [`opensource-${i + 1}`, mode => contribution(mode, o, i)]),
+  ...config.openSource.map((o, i) => [`opensource-${i + 1}`, mode => contribution(mode, o)]),
   ...config.links.map((l, i) => [`link-${i + 1}`, mode => link(mode, l)]),
   ["footer", footer],
 ];
@@ -696,6 +775,8 @@ const picture = (name, width) => {
 const linked = (name, width, url) => `<a href="${esc(url)}">${picture(name, width)}</a>`;
 const block = (...items) => `<p align="center">\n${items.map(i => `  ${i}`).join("\n")}\n</p>\n`;
 const projectCards = config.projects.map((p, i) => linked(`project-${i + 1}`, "49%", p.url));
+const contributionCards = config.openSource.map((o, i) => ({ wide: Boolean(o.diff), html: linked(`opensource-${i + 1}`, o.diff ? "100%" : "49%", o.url) }));
+const pairs = cards => Array.from({ length: Math.ceil(cards.length / 2) }, (_, i) => block(...cards.slice(i * 2, i * 2 + 2)));
 
 const readme = [
   "<!-- profile/render.mjs가 만드는 파일입니다. 내용은 profile/config.json에서 고치세요. -->\n",
@@ -705,9 +786,10 @@ const readme = [
   block(picture("stats", "49%"), picture("languages", "49%")),
   block(picture("streak", "100%")),
   block(picture("projects", "100%")),
-  ...Array.from({ length: Math.ceil(projectCards.length / 2) }, (_, i) => block(...projectCards.slice(i * 2, i * 2 + 2))),
+  ...pairs(projectCards),
   block(picture("opensource", "100%")),
-  ...config.openSource.map((o, i) => block(linked(`opensource-${i + 1}`, "100%", o.url))),
+  ...contributionCards.filter(c => c.wide).map(c => block(c.html)),
+  ...pairs(contributionCards.filter(c => !c.wide).map(c => c.html)),
   block(...config.links.map((l, i) => linked(`link-${i + 1}`, "23%", l.url))),
   block(picture("footer", "100%")),
 ].join("\n");

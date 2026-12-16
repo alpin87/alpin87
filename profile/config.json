@@ -9,8 +9,7 @@
     { "message": "feat: 커머스 주문·정산·지급 자동화 개발 완료", "date": "2026.11" },
     { "message": "fix: Spring Data Relational 버그 수정, 4.0.8에 반영", "date": "2026.09" },
     { "message": "fix: Spring Batch 데이터 누락 버그 제보, 6.0.6에 반영", "date": "2026.08" },
-    { "message": "feat: 앤유코퍼레이션에 Backend Engineer로 합류", "date": "2026.03" },
-    { "message": "init: 졸업작품 다넘으로 백엔드 개발 시작", "date": "2024.03" }
+    { "message": "feat: 앤유코퍼레이션에 Backend Engineer로 합류", "date": "2026.03" }
   ],
   "stack": [
     { "name": "TypeScript", "icon": "siTypescript" },
@@ -30,6 +29,11 @@
     { "name": "Elastic", "icon": "siElasticsearch" },
     { "name": "Docker", "icon": "siDocker" }
   ],
+  "languages": {
+    "note": "public + work (Rails)",
+    "exclude": ["Jupyter Notebook", "HTML", "TeX"],
+    "extra": [{ "name": "Ruby", "size": 1430446 }]
+  },
   "projects": [
     {
       "name": "링크 인 바이오 프로젝트",
@@ -63,43 +67,45 @@
   "openSource": [
     {
       "name": "spring-data-relational",
+      "org": "spring-projects",
       "ref": "#2367",
+      "icon": "siSpring",
       "url": "https://github.com/spring-projects/spring-data-relational/pull/2367",
-      "description": "삽입 전용 컬럼이 수정할 때마다 덮어써지던 버그를 제보하고 고쳤습니다.",
-      "state": "4.0.8 반영",
-      "done": true
+      "description": "생성일시 같은 삽입 전용 컬럼이 수정할 때마다 덮어써지던 버그를 제보하고 고쳤습니다.",
+      "steps": ["이슈 제보", "수정 PR", "반영", "4.0.8"],
+      "done": 4,
+      "diff": {
+        "file": "SqlGenerator.java",
+        "lines": [
+          "- populateColumnNameCache(entity, \"\");",
+          "+ populateColumnNameCache(entity, \"\", false);",
+          "",
+          "- if (property.isInsertOnly()) {",
+          "+ if (insertOnly || property.isInsertOnly()) {",
+          "    insertOnlyColumnNames.add(columnName);",
+          "  }"
+        ]
+      }
     },
     {
       "name": "spring-batch",
+      "org": "spring-projects",
       "ref": "#5493",
+      "icon": "siSpring",
       "url": "https://github.com/spring-projects/spring-batch/issues/5493",
       "description": "리스너 예외가 나면 데이터가 조용히 누락되는 버그의 원인을 찾아 제보했습니다.",
-      "state": "6.0.6 반영",
-      "done": true
+      "steps": ["재현", "이슈 제보", "수정 반영", "6.0.6"],
+      "done": 4
     },
     {
       "name": "spring-security",
+      "org": "spring-projects",
       "ref": "#18493",
+      "icon": "siSpringsecurity",
       "url": "https://github.com/spring-projects/spring-security/pull/18493",
       "description": "spring-security-acl 모듈의 Javadoc 경고를 고쳤습니다.",
-      "state": "Merged",
-      "done": true
-    },
-    {
-      "name": "spring-ai",
-      "ref": "#6787",
-      "url": "https://github.com/spring-projects/spring-ai/pull/6787",
-      "description": "@McpResource의 title이 클라이언트에 전달되지 않던 문제를 고쳤습니다.",
-      "state": "리뷰 대기",
-      "done": false
-    },
-    {
-      "name": "aws-cdk",
-      "ref": "#38551",
-      "url": "https://github.com/aws/aws-cdk/pull/38551",
-      "description": "RDS SQL Server의 최신 빌드 버전 상수 5종을 추가했습니다.",
-      "state": "리뷰 대기",
-      "done": false
+      "steps": ["PR", "리뷰", "Merged"],
+      "done": 3
     }
   ],
   "links": [
