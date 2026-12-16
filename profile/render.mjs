@@ -14,6 +14,8 @@ const THEMES = {
   light: { card: "#FBF3EC", border: "#EAD3CC", text: "#1E0B0C", dim: "#7A5E5A", sq: ["#F1E2DD", "#F7C6BF", "#F08A80", "#E1141A", "#9A0B10"] },
   dark: { card: "#140A0B", border: "#2E1A1C", text: "#FBF3EC", dim: "#A98F8B", sq: ["#24100F", "#5A0D12", "#9A1218", "#E1141A", "#FF5A5E"] },
 };
+/** GitHub 테마와 관계없이 다크 카드만 쓴다. "light"를 더하면 테마를 따라 바뀐다. */
+const MODES = ["dark"];
 const ACCENT = { light: "#E1141A", dark: "#FF5A5E" };
 
 // ---------------------------------------------------------------- 공통 도구
@@ -679,15 +681,18 @@ const CARDS = [
 ];
 const alt = {};
 for (const [name, draw] of CARDS) {
-  for (const mode of ["light", "dark"]) {
+  for (const mode of MODES) {
     const card = draw(mode);
     alt[name] = card.label;
     await card.save(name);
   }
 }
 
-const picture = (name, width) =>
-  `<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/${name}-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/${name}-light.svg"><img src="profile/cards/${name}-dark.svg" width="${width}" alt="${esc(alt[name])}"></picture>`;
+const picture = (name, width) => {
+  const img = `<img src="profile/cards/${name}-${MODES.at(-1)}.svg" width="${width}" alt="${esc(alt[name])}">`;
+  if (MODES.length === 1) return img;
+  return `<picture>${MODES.map(m => `<source media="(prefers-color-scheme: ${m})" srcset="profile/cards/${name}-${m}.svg">`).join("")}${img}</picture>`;
+};
 const linked = (name, width, url) => `<a href="${esc(url)}">${picture(name, width)}</a>`;
 const block = (...items) => `<p align="center">\n${items.map(i => `  ${i}`).join("\n")}\n</p>\n`;
 const projectCards = config.projects.map((p, i) => linked(`project-${i + 1}`, "49%", p.url));
@@ -707,4 +712,4 @@ const readme = [
   block(picture("footer", "100%")),
 ].join("\n");
 await writeFile(new URL("../README.md", here), readme);
-console.log(`카드 ${CARDS.length * 2}장과 README.md를 만들었습니다${real ? "" : " (샘플 데이터)"}.`);
+console.log(`카드 ${CARDS.length * MODES.length}장과 README.md를 만들었습니다${real ? "" : " (샘플 데이터)"}.`);

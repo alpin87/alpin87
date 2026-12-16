@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 
-// GitHub 프로필 리드미 폭(846px)에서 라이트와 다크를 나란히 보여 준다.
+// GitHub 프로필 리드미 폭(846px)에서 GitHub 다크 배경과 라이트 배경에 올린 모습을 나란히 보여 준다.
 const root = new URL("../", import.meta.url);
 const port = Number(process.env.PORT ?? 4321);
 
@@ -15,8 +15,7 @@ createServer(async (req, res) => {
     if (pathname !== "/") throw new Error("not found");
     const readme = await readFile(new URL("README.md", root), "utf8");
     const side = mode => {
-      const html = readme.replace(/<source[^>]*>/g, "").replace(/-dark\.svg/g, `-${mode}.svg`);
-      return `<section class="${mode}"><article>${html}</article></section>`;
+      return `<section class="${mode}"><article>${readme}</article></section>`;
     };
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
     res.end(`<!doctype html><html lang="ko"><meta charset="utf-8"><title>프로필 카드 미리보기</title><style>
