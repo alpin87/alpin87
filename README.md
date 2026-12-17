@@ -14,7 +14,7 @@
 
 <p align="center">
   <img src="profile/cards/stats-dark.svg" width="49%" alt="GitHub 통계: commits 1,872, PRs 213, issues 47, stars 0, repos 27">
-  <img src="profile/cards/languages-dark.svg" width="49%" alt="언어 비율: Ruby 61%, TypeScript 15%, Java 14%, Python 6%, Vue 2%, JavaScript 2%">
+  <img src="profile/cards/languages-dark.svg" width="49%" alt="언어 비율: Ruby 61%, TypeScript 15%, Java 14%, Python 6%, JavaScript 2%, Vue 2%">
 </p>
 
 <p align="center">
