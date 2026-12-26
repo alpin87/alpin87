@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <img src="profile/cards/streak-dark.svg" width="100%" alt="최근 1년 기여 4,629회, 현재 연속 1일, 최장 연속 11일">
+  <img src="profile/cards/streak-dark.svg" width="100%" alt="최근 1년 기여 4,629회, 현재 연속 0일, 최장 연속 11일">
 </p>
 
 <p align="center">
